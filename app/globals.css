@@ -7,19 +7,45 @@ body {
   color: #1a1a1a; /* Gris muy oscuro para el texto */
   scroll-behavior: smooth;
   font-family: sans-serif;
+  overflow-x: hidden;
   position: relative;
+  max-width: 100vw;
 }
 
-body::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.05; /* Muy sutil */
-  pointer-events: none;
-  z-index: 50;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Clases de utilidad personalizadas para usar en Tailwind */
+.animate-slow-spin {
+  animation: spin-slow 10s linear infinite;
+}
+
+.animate-reverse {
+  animation-direction: reverse;
+}
+
+/* Personalización del Scrollbar (Estilo Chrome/Safari/Edge) */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F9F9F7; /* Mismo color que el fondo */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #e5e5e5; /* Gris muy suave */
+  border-radius: 20px;
+  border: 3px solid #F9F9F7; /* Espacio alrededor para que se vea flotante */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #d4d4d4; /* Un poco más oscuro al pasar el mouse */
 }
 

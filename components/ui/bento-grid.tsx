@@ -1,5 +1,5 @@
 "use client";
-
+import { useState, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -29,6 +29,7 @@ export const BentoGridItem = ({
   header,
   icon,
   onClick,
+  comment,
 }: {
   className?: string;
   title?: string | React.ReactNode;
@@ -36,74 +37,73 @@ export const BentoGridItem = ({
   header?: React.ReactNode;
   icon?: React.ReactNode;
   onClick?: () => void;
+  comment?: string;
 }) => {
+  // Lógica del Spotlight
+  const divRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [opacity, setOpacity] = useState(0);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!divRef.current) return;
+    const div = divRef.current;
+    const rect = div.getBoundingClientRect();
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  const handleMouseEnter = () => setOpacity(1);
+  const handleMouseLeave = () => setOpacity(0);
+
   return (
     <motion.div
-      whileHover={{ y: -5 }} // Elevación suave
+      ref={divRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      whileHover={{ y: -5 }}
       className={cn(
-        // FONDO BLANCO PURO con borde muy sutil y sombra suave
-        "row-span-1 rounded-2xl group/bento shadow-sm hover:shadow-xl transition duration-300",
-        "bg-white border border-neutral-200 justify-between flex flex-col space-y-4 p-5 cursor-pointer",
+        // Agregamos 'relative overflow-hidden' para contener el brillo
+        "row-span-1 rounded-2xl group/bento shadow-sm hover:shadow-xl transition duration-300 bg-white border border-neutral-200 justify-between flex flex-col space-y-4 p-5 cursor-pointer relative overflow-hidden",
         className
       )}
       onClick={onClick}
     >
-      <div className="flex flex-1 w-full h-full min-h-24 rounded-xl bg-neutral-50 overflow-hidden border border-neutral-100">
-        {header}
-      </div>
-      
-      <div className="group-hover/bento:translate-x-1 transition duration-200">
-        <div className="flex items-center gap-2 mb-2 text-neutral-800">
-             {icon}
-             <div className="font-bold text-neutral-800 text-lg">
-              {title}
-            </div>
-        </div>
-        <div className="font-normal text-neutral-500 text-sm leading-relaxed">
-          {description}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-export const BentoGridVideoItem = ({
-  title,
-  videoSrc,
-  className,
-}: {
-  title: string;
-  videoSrc: string;
-  className?: string;
-}) => {
-  return (
-    <motion.div
-      whileHover={{ scale: 1.02 }}
-      className={cn(
-        "row-span-1 md:row-span-2 rounded-2xl group/video relative overflow-hidden shadow-sm hover:shadow-2xl transition duration-300 border border-neutral-200",
-        className
-      )}
-    >
-      {/* Video de fondo */}
-      <video
-        src={videoSrc}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover/video:opacity-100 transition-opacity"
+      {/* --- EL FOCO DE LUZ --- */}
+      <div
+        className="pointer-events-none absolute -inset-px transition duration-300 opacity-0 group-hover/bento:opacity-100 z-10"
+        style={{
+          opacity,
+          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(0,0,0,0.06), transparent 40%)`,
+        }}
       />
       
-      {/* Overlay oscuro para leer el texto */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
-        <div className="transform translate-y-4 group-hover/video:translate-y-0 transition-transform duration-300">
-           <div className="flex items-center gap-2 text-white/80 mb-2">
-               {/* Icono TikTok SVG */}
-               <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-               <span className="text-xs font-medium uppercase tracking-wider">TikTok Viral</span>
-           </div>
-           <h3 className="text-white font-bold text-xl leading-tight">{title}</h3>
-        </div>
+      {/* Contenido de la tarjeta */}
+      <div className="relative z-20 flex flex-col h-full justify-between">
+          <div className="flex flex-1 w-full h-full min-h-24 rounded-xl bg-neutral-50 overflow-hidden border border-neutral-100 mb-4">
+            {header}
+          </div>
+          
+          <div className="group-hover/bento:translate-x-1 transition duration-200">
+            <div className="flex items-center gap-2 mb-2 text-neutral-800">
+                {icon}
+                <div className="font-bold text-neutral-800 text-lg">
+                  {title}
+                </div>
+            </div>
+            <div className="font-normal text-neutral-500 text-sm leading-relaxed">
+              {description}
+            </div>
+            {comment && (
+                <div className="mt-3 pt-3 border-t border-neutral-100 flex gap-2">
+                    {/* Icono de comillas pequeño */}
+                    <svg className="w-4 h-4 text-neutral-400 min-w-[16px]" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21L14.017 18C14.017 16.896 14.321 15.2936 14.9271 13.9113C15.5332 12.529 16.5936 11.2336 18.1079 10.0249L18.4124 10.3294C17.6536 10.7416 17.0655 11.2467 16.6479 11.8446C16.2303 12.4426 16.0215 13.0649 16.0215 13.7111V21H14.017ZM5.01633 21L5.01633 18C5.01633 16.896 5.31998 15.2936 5.9261 13.9113C6.53221 12.529 7.59258 11.2336 9.10689 10.0249L9.41139 10.3294C8.65259 10.7416 8.06447 11.2467 7.64687 11.8446C7.22927 12.4426 7.02047 13.0649 7.02047 13.7111V21H5.01633Z" /></svg>
+                    
+                    <p className="text-xs text-neutral-500 font-medium italic">
+                        {comment}
+                    </p>
+                </div>
+            )}
+          </div>
       </div>
     </motion.div>
   );
